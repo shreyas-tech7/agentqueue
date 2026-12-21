@@ -248,3 +248,5 @@ MIT license. See [LICENSE](LICENSE).
 - [gatedmind](https://github.com/shreyas-tech7/gatedmind): do answers stay inside what each person may read?
 - [tracefault](https://github.com/shreyas-tech7/tracefault): which agent runs failed, and what do they have in common?
 - [calibra-eval](https://github.com/shreyas-tech7/calibra-eval): has the judge been checked before it measures the agent?
+
+<!-- SENTINEL gate: pre-commit hook `sentinel-gate` runs `sentinel gate` on staged files. -->
