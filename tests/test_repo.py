@@ -108,7 +108,7 @@ def check_prose(page):
     text = re.sub(r"`[^`]*`", "", text)
     assert "—" not in text and "–" not in text, "no em or en dashes"
     for phrase in ("it is important to note", "testament", "pivotal", "seamless", "delve"):
-        assert phrase not in page.lower()
+        assert phrase not in text.lower()
     prose = [ln for ln in text.splitlines() if ln and not ln.startswith(("|", "<", "    "))]
     assert not [ln for ln in prose if ";" in ln], "no semicolons in prose"
 
