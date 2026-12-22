@@ -27,10 +27,10 @@ $ agentqueue submit --kind classify --key ticket-1 --payload '{"ticket": "I was 
 $ agentqueue submit --kind classify --key ticket-1 --payload '{"ticket": "something else"}'
 conflict: key 'ticket-1' belongs to job 1 with other input
 
-$ agentqueue submit --kind send_email --key launch-mail --payload '{"topic": "launch", "to": "team@example.com", "target": "http://127.0.0.1:8765/receive"}'
+$ agentqueue submit --kind send_email --key launch-mail --payload '{"topic": "launch", "to": "team@localhost", "target": "http://127.0.0.1:8765/receive"}'
 {"job_id": 2, "created": true}
 
-$ agentqueue submit --kind send_email --key bad-target --payload '{"topic": "x", "to": "a@example.com", "target": "ftp://nowhere"}'
+$ agentqueue submit --kind send_email --key bad-target --payload '{"topic": "x", "to": "a@localhost", "target": "ftp://nowhere"}'
 {"job_id": 3, "created": true}
 
 $ agentqueue work --limits limits.toml --until-empty

@@ -5,7 +5,50 @@
 
 ![A recorded chaos run replayed offline](docs/demo.svg)
 
-agentqueue runs LLM jobs that survive crashes, stay inside free-tier rate limits and never apply a side effect twice, as long as the receiver checks the dedupe key. All of its state lives in one SQLite file, and then it needs only the Python standard library. With the `postgres` extra the state can live in PostgreSQL instead.
+agentqueue runs LLM jobs that survive crashes, stay inside free-tier rate limits and never apply a side effect twice, as long as the receiver checks the dedupe key. All of its state lives in one SQLite file, and then it needs only the Python standard library. With the `postgres` extra the state can live in PostgreSQL instead. It is for developers who run LLM jobs on a small budget and want a restart to repeat neither paid calls nor side effects.
+
+## Quick Start
+
+You need Python 3.11 or newer and git. No keys. The last command, `agentqueue status`, prints the queue counts: expect `queued 1` from the one job and `succeeded 0`.
+
+```bash
+git clone https://github.com/shreyas-tech7/agentqueue.git
+cd agentqueue
+./init.sh                       # makes .venv, installs, lints, runs every test offline
+source .venv/bin/activate
+
+# Submit a job twice with the same key. You get one job.
+agentqueue submit --kind classify --key ticket-1 --payload '{"ticket": "I was charged twice"}'
+agentqueue submit --kind classify --key ticket-1 --payload '{"ticket": "I was charged twice"}'
+
+# Replay a recorded real-model run offline, then check every run from its raw logs.
+agentqueue record replay --out results/record/main-3/agentqueue/qwen2_5_1_5b/seed1 --jobs 200 --seed 1
+python scripts/check_history.py results/record --all
+
+# Run the kill test: 200 runs that SIGKILL the worker at random points.
+agentqueue killtest --runs 200
+agentqueue status
+```
+
+To run your own jobs, write a function and register it:
+
+```python
+from agentqueue.worker import job
+
+@job("triage")
+def triage(ctx, payload):
+    label = ctx.step("label", lambda: ctx.model(f"Label: {payload['text']}"))
+    ctx.step("notify", lambda: ctx.emit("http://127.0.0.1:8000/receive", {"label": label}) or "queued")
+    return label
+```
+
+Save it as `mymodule.py`. The fake provider stands in for both the model and the receiver, and [examples/limits.toml](examples/limits.toml) points at it. `--jobs` lists both modules, so the `classify` job from above still has its function:
+
+```bash
+python -m agentqueue.fakeprovider --port 8000 &
+agentqueue submit --kind triage --key t-1 --payload '{"text": "charged twice"}'
+agentqueue work --jobs agentqueue.examples,mymodule --limits examples/limits.toml --until-empty
+```
 
 **Status:** v0.2.0. The numbers below come from real open models run on GitHub Actions. The owner's own checks are listed at the end.
 
@@ -104,49 +147,6 @@ The fault rates per model request and the worker kills:
 {{FAULT_TABLE}}
 
 What a job costs in model requests is on the results page. Source files: [results/bench.json](results/bench.json), [results/killtest.json](results/killtest.json), and the results page, [docs/results.md](docs/results.md).
-
-## Run it in 10 minutes
-
-You need Python 3.11 or newer and git. No keys.
-
-```bash
-git clone https://github.com/shreyas-tech7/agentqueue.git
-cd agentqueue
-./init.sh                       # makes .venv, installs, lints, runs every test offline
-source .venv/bin/activate
-
-# Submit a job twice with the same key. You get one job.
-agentqueue submit --kind classify --key ticket-1 --payload '{"ticket": "I was charged twice"}'
-agentqueue submit --kind classify --key ticket-1 --payload '{"ticket": "I was charged twice"}'
-
-# Replay a recorded real-model run offline, then check every run from its raw logs.
-agentqueue record replay --out results/record/main-3/agentqueue/qwen2_5_1_5b/seed1 --jobs 200 --seed 1
-python scripts/check_history.py results/record --all
-
-# Run the kill test: 200 runs that SIGKILL the worker at random points.
-agentqueue killtest --runs 200
-agentqueue status
-```
-
-To run your own jobs, write a function and register it:
-
-```python
-from agentqueue.worker import job
-
-@job("triage")
-def triage(ctx, payload):
-    label = ctx.step("label", lambda: ctx.model(f"Label: {payload['text']}"))
-    ctx.step("notify", lambda: ctx.emit("http://127.0.0.1:8000/receive", {"label": label}) or "queued")
-    return label
-```
-
-Save it as `mymodule.py`. The fake provider stands in for both the model and the receiver, and [examples/limits.toml](examples/limits.toml) points at it. `--jobs` lists both modules, so the `classify` job from above still has its function:
-
-```bash
-python -m agentqueue.fakeprovider --port 8000 &
-agentqueue submit --kind triage --key t-1 --payload '{"text": "charged twice"}'
-agentqueue work --jobs agentqueue.examples,mymodule --limits examples/limits.toml --until-empty
-```
 
 ## Limits
 

@@ -54,6 +54,7 @@ def test_license_is_mit():
 def test_readme_sections_in_order():
     text = (ROOT / "README.md").read_text()
     marks = [
+        "## Quick Start",
         "**Status:**",
         "## The problem",
         "## Results with real models",
@@ -63,7 +64,6 @@ def test_readme_sections_in_order():
         "```mermaid",
         "## What the model checker found",
         "## Scripted benchmark (fake provider)",
-        "## Run it in 10 minutes",
         "## Limits",
         "## How this was built",
         "## Part of the agent reliability stack",
