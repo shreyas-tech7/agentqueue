@@ -54,6 +54,7 @@ def test_license_is_mit():
 def test_readme_sections_in_order():
     text = (ROOT / "README.md").read_text()
     marks = [
+        "## Quick Start",
         "**Status:**",
         "## The problem",
         "## Results with real models",
@@ -63,7 +64,6 @@ def test_readme_sections_in_order():
         "```mermaid",
         "## What the model checker found",
         "## Scripted benchmark (fake provider)",
-        "## Run it in 10 minutes",
         "## Limits",
         "## How this was built",
         "## Part of the agent reliability stack",
@@ -108,7 +108,7 @@ def check_prose(page):
     text = re.sub(r"`[^`]*`", "", text)
     assert "—" not in text and "–" not in text, "no em or en dashes"
     for phrase in ("it is important to note", "testament", "pivotal", "seamless", "delve"):
-        assert phrase not in text.lower()
+        assert phrase not in page.lower()
     prose = [ln for ln in text.splitlines() if ln and not ln.startswith(("|", "<", "    "))]
     assert not [ln for ln in prose if ";" in ln], "no semicolons in prose"
 

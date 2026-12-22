@@ -209,9 +209,7 @@ The fault rates per model request and the worker kills:
 | --- | --- | --- | --- | --- | --- | --- |
 | low | 2% | 2% | 1% | 2% | 1% | parent kill every 4 s on average, crash point 1 to 3000 |
 | medium | 5% | 5% | 2% | 5% | 2% | parent kill every 2 s on average, crash point 1 to 1000 |
-| high | 10% | 5% | 5% | 10% | 5% | parent kill every 1 s on average, crash point 1 to 400 |
-
-Wait the high row above is wrong. Correct source: `| high | 10% | 10% | 5% | 10% | 5% | parent kill every 1 s on average, crash point 1 to 400 |`
+| high | 10% | 10% | 5% | 10% | 5% | parent kill every 1 s on average, crash point 1 to 400 |
 
 What a job costs in model requests is on the results page. Source files: [results/bench.json](results/bench.json), [results/killtest.json](results/killtest.json), and the results page, [docs/results.md](docs/results.md).
 
