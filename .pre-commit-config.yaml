@@ -3,3 +3,7 @@ repos:
     rev: v8.30.1
     hooks:
       - id: gitleaks
+  - repo: https://github.com/shreyas-tech7/sentinel
+    rev: v11.0.0
+    hooks:
+      - id: sentinel-gate
